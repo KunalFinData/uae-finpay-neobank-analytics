@@ -141,9 +141,9 @@ SELECT 'BR-08', 'fct_anomaly_scores row count',
        CAST(COUNT(*) AS VARCHAR(100)), '99990'
 FROM dbt_dev.fct_anomaly_scores
 UNION ALL
-SELECT 'BR-09', 'Anomalies flagged (documented: 4,987)',
-       CASE WHEN SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 THEN 1 ELSE 0 END) = 4987 THEN 'PASS' ELSE 'FAIL' END,
-       CAST(SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 THEN 1 ELSE 0 END) AS VARCHAR(100)), '4987'
+SELECT 'BR-09', 'Anomalies flagged (documented: 4994)',
+       CASE WHEN SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 THEN 1 ELSE 0 END) = 4994 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 THEN 1 ELSE 0 END) AS VARCHAR(100)), '4994'
 FROM dbt_dev.fct_anomaly_scores
 UNION ALL
 SELECT 'BR-10', 'Anomaly rate % (documented: 5.0)',
@@ -320,12 +320,12 @@ SELECT 'RM-01' AS check_id, 'stg_transactions excludes only zero-amount rows (do
 FROM raw.transactions r
 WHERE NOT EXISTS (SELECT 1 FROM dbt_dev.stg_transactions s WHERE CAST(s.transaction_id AS VARCHAR(100)) = CAST(r.transaction_id AS VARCHAR(100)))
 UNION ALL
-SELECT 'RM-02', 'Blended LTV:CAC for KYC-completed customers (README 3.13x)',
+SELECT 'RM-02', 'Revenue-to-date : CAC for KYC-completed customers (README 3.13x)',
        CASE WHEN ROUND(SUM(total_ltv_aed) / SUM(total_cac_aed), 2) = 3.13 THEN 'PASS' ELSE 'FAIL' END,
        CAST(ROUND(SUM(total_ltv_aed) / SUM(total_cac_aed), 2) AS VARCHAR(30)), '3.13'
 FROM dbt_dev.fct_cac_ltv
 UNION ALL
-SELECT 'RM-03', 'Blended LTV:CAC for all 50,000 customers (README 2.44x)',
+SELECT 'RM-03', 'Revenue-to-date : CAC for all 50,000 customers (README 2.44x)',
        CASE WHEN ROUND(SUM(ltv_aed) / SUM(cac_aed), 2) = 2.44 THEN 'PASS' ELSE 'FAIL' END,
        CAST(ROUND(SUM(ltv_aed) / SUM(cac_aed), 2) AS VARCHAR(30)), '2.44'
 FROM dbt_dev.stg_customers
@@ -340,14 +340,14 @@ SELECT 'RM-05', 'Rule-based High Value At Risk: monthly_revenue_aed >= 300 and c
        CAST(SUM(CASE WHEN monthly_revenue_aed >= 300 AND churn_risk_score >= 8 THEN 1 ELSE 0 END) AS VARCHAR(30)), '179'
 FROM dbt_dev.fct_churn_signals
 UNION ALL
-SELECT 'RM-06', 'High-priority anomalies: flagged and amount_aed >= 10,000 (README 4,933)',
-       CASE WHEN SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 AND amount_aed >= 10000 THEN 1 ELSE 0 END) = 4933 THEN 'PASS' ELSE 'FAIL' END,
-       CAST(SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 AND amount_aed >= 10000 THEN 1 ELSE 0 END) AS VARCHAR(30)), '4933'
+SELECT 'RM-06', 'High-priority anomalies: flagged and amount_aed >= 10,000 (README 4994)',
+       CASE WHEN SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 AND amount_aed >= 10000 THEN 1 ELSE 0 END) = 4994 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(SUM(CASE WHEN CAST(is_anomaly AS INTEGER) = 1 AND amount_aed >= 10000 THEN 1 ELSE 0 END) AS VARCHAR(30)), '4994'
 FROM dbt_dev.fct_anomaly_scores
 UNION ALL
-SELECT 'RM-07', 'Share of flagged anomalies above AED 5,000, % (README about 99)',
-       CASE WHEN ROUND(CAST(100.0 * SUM(CASE WHEN amount_aed > 5000 THEN 1 ELSE 0 END) / COUNT(*) AS NUMERIC), 0) = 99 THEN 'PASS' ELSE 'FAIL' END,
-       CAST(ROUND(CAST(100.0 * SUM(CASE WHEN amount_aed > 5000 THEN 1 ELSE 0 END) / COUNT(*) AS NUMERIC), 1) AS VARCHAR(30)), '99'
+SELECT 'RM-07', 'Share of flagged anomalies above AED 5,000, % (all flags are AED 10,000 or more, expect 100)',
+       CASE WHEN ROUND(CAST(100.0 * SUM(CASE WHEN amount_aed > 5000 THEN 1 ELSE 0 END) / COUNT(*) AS NUMERIC), 0) = 100 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(ROUND(CAST(100.0 * SUM(CASE WHEN amount_aed > 5000 THEN 1 ELSE 0 END) / COUNT(*) AS NUMERIC), 1) AS VARCHAR(30)), '100'
 FROM dbt_dev.fct_anomaly_scores
 WHERE CAST(is_anomaly AS INTEGER) = 1
 UNION ALL

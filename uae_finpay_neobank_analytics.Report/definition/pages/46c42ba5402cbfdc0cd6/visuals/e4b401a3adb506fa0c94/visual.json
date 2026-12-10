@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "e4b401a3adb506fa0c94",
   "position": {
-    "x": 628,
+    "x": 955,
     "y": 70,
     "z": 2000,
-    "height": 130,
-    "width": 290,
+    "height": 115,
+    "width": 297,
     "tabOrder": 2000
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "_Measures.Blended LTV:CAC Ratio",
               "nativeQueryRef": "Blended LTV:CAC Ratio",
+              "displayName": "Revenue-to-date : CAC (KYC)",
               "format": "0.00\"x\""
             }
           ]

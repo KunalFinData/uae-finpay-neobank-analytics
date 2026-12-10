@@ -3,9 +3,9 @@
   "name": "eb8d88e9f20986582c19",
   "position": {
     "x": 642,
-    "y": 220,
+    "y": 200,
     "z": 5000,
-    "height": 300,
+    "height": 320,
     "width": 610,
     "tabOrder": 5000
   },
@@ -51,7 +51,8 @@
                 }
               },
               "queryRef": "Sum(fct_mau_arpu.mau)",
-              "nativeQueryRef": "Sum of mau"
+              "nativeQueryRef": "Sum of mau",
+              "displayName": "Active customer IDs"
             }
           ]
         }
@@ -101,7 +102,7 @@
             "lineStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "'dashed'"
+                  "Value": "'solid'"
                 }
               }
             },
@@ -109,13 +110,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'round'"
-                }
-              }
-            },
-            "lineChartType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'smooth'"
                 }
               }
             },
@@ -130,6 +124,13 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "lineChartType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'linear'"
                 }
               }
             }
@@ -157,7 +158,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'MONTHLY ACTIVE USERS | MAU TREND'"
+                  "Value": "'MONTHLY ACTIVE IDs (DEC PARTIAL)'"
                 }
               }
             },

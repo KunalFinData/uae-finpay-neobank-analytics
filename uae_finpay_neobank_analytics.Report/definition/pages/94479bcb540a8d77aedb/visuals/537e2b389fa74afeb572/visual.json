@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "UAE FinPay Neobank | Customer Intelligence Platform\r\nSegmentation & Anomalies"
+                    "value": "UAE FinPay Neobank | Customer Analytics\r\nAnomalies and Segment Economics"
                   }
                 ]
               }
@@ -35,7 +35,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segmentation & Anomalies'"
+                  "Value": "'Anomalies and Segment Economics'"
                 }
               }
             },

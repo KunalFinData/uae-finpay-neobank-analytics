@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "04759f13d8b200027817",
   "position": {
-    "x": 493.30792556857381,
-    "y": 65.419917298414887,
+    "x": 642,
+    "y": 70,
     "z": 1000,
-    "height": 110,
-    "width": 300,
+    "height": 115,
+    "width": 297,
     "tabOrder": 1000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.High Value At Risk Customers",
-              "nativeQueryRef": "High Value At Risk Customers"
+              "nativeQueryRef": "High Value At Risk Customers",
+              "displayName": "High-value at risk"
             }
           ]
         }

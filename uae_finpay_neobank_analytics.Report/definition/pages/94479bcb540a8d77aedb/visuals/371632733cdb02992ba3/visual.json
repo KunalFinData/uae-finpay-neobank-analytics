@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "371632733cdb02992ba3",
   "position": {
-    "x": 640.54934527911985,
-    "y": 63.613301171605805,
+    "x": 642,
+    "y": 70,
     "z": 1000,
-    "height": 110,
-    "width": 300,
+    "height": 115,
+    "width": 297,
     "tabOrder": 1000
   },
   "visual": {
@@ -23,12 +23,13 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "High Priority Anomalies"
+                  "Property": "Flagged Share of Value"
                 }
               },
-              "queryRef": "_Measures.High Priority Anomalies",
-              "nativeQueryRef": "High Priority Anomalies",
-              "format": "#,0"
+              "queryRef": "_Measures.Flagged Share of Value",
+              "nativeQueryRef": "Flagged Share of Value",
+              "displayName": "Flagged share of value",
+              "format": "0.0%"
             }
           ]
         }
@@ -43,7 +44,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "High Priority Anomalies"
+                "Property": "Flagged Share of Value"
               }
             },
             "direction": "Descending"
@@ -95,7 +96,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.High Priority Anomalies"
+            "metadata": "_Measures.Flagged Share of Value"
           }
         }
       ]

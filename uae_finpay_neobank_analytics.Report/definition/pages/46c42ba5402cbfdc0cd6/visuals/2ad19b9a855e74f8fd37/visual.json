@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "2ad19b9a855e74f8fd37",
   "position": {
-    "x": 322,
+    "x": 642,
     "y": 70,
     "z": 1000,
-    "height": 130,
-    "width": 290,
+    "height": 115,
+    "width": 297,
     "tabOrder": 1000
   },
   "visual": {
@@ -23,12 +23,13 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Total Revenue at Risk (AED)"
+                  "Property": "Total CAC (AED)"
                 }
               },
-              "queryRef": "_Measures.Total Revenue at Risk (AED)",
-              "nativeQueryRef": "Total Revenue at Risk (AED)",
-              "format": "#,0"
+              "queryRef": "_Measures.Total CAC (AED)",
+              "nativeQueryRef": "Total CAC (AED)",
+              "format": "#,0",
+              "displayName": "CAC, KYC-completed (AED)"
             }
           ]
         }
@@ -43,7 +44,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Total Revenue at Risk (AED)"
+                "Property": "Total CAC (AED)"
               }
             },
             "direction": "Descending"
@@ -125,7 +126,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Total Revenue at Risk (AED)"
+            "metadata": "_Measures.Total CAC (AED)"
           }
         }
       ]
@@ -176,7 +177,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'REVENUE AT RISK'"
+                  "Value": "'ACQUISITION COST'"
                 }
               }
             }

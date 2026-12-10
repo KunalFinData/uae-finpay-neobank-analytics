@@ -12,6 +12,7 @@ table _Measures
 		lineageTag: 6ca2a7d0-159f-4658-b233-e6637cfb0570
 
 	measure 'Avg Churn Probability %' = AVERAGE(fct_churn_predictions[churn_probability_pct])
+		formatString: 0.0"%"
 		lineageTag: 181c3ed9-be10-4041-b3b2-e5d139743737
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
@@ -69,24 +70,30 @@ table _Measures
 		formatString: 0
 		lineageTag: a12f86cc-5db6-4507-9bac-f97dc89c841d
 
-	measure 'Executive Insight' =
-			
-			"Revenue at risk: AED " &
-			FORMAT([Total Revenue at Risk (AED)], "#,##0") &
-			" | LTV:CAC " &
-			FORMAT([Blended LTV:CAC Ratio], "0.00") &
-			"x | " &
-			FORMAT([Total Customers Onboarded], "#,##0") &
-			" customers onboarded"
+	measure 'Executive Insight' = "Every AED 1 of acquisition cost has returned AED " & FORMAT([Blended LTV:CAC Ratio], "0.00") & " of revenue to date for KYC-completed customers, but only AED " & FORMAT([Revenue-to-date : CAC (all customers)], "0.00") & " across all customers, because customers who never complete KYC add cost without revenue"
 		lineageTag: fa0e5efd-507a-44b8-8dbb-c3134d2c89fa
 
-	measure 'Churn Insight' = "Avg churn probability: 26.4% | 179 high-value customers at risk — prioritise CRITICAL-tier outreach"
+	measure 'Churn Insight' = "CRITICAL and HIGH tiers are " & FORMAT(DIVIDE(CALCULATE(COUNTROWS(fct_churn_predictions), fct_churn_predictions[churn_alert_level] IN {"CRITICAL", "HIGH"}), COUNTROWS(fct_churn_predictions)), "0.0%") & " of " & FORMAT(COUNTROWS(fct_churn_predictions), "#,##0") & " modelled customers. Scores are in-sample: use them to rank, not to forecast."
 		lineageTag: 17ff6f1e-efaf-4ebb-beff-a0bbf2a8a698
 
-	measure 'Segment Insight' =
-			
-			"Growth Segment: LTV:CAC ~2–3x | AED 44.05bn synthetic exposure | 4,933 high-priority anomalies flagged for review"
+	measure 'Segment Insight' = "Flagged transactions are " & FORMAT(DIVIDE([Flagged Transactions], COUNTROWS(fct_anomaly_scores)), "0.0%") & " of volume but " & FORMAT([Flagged Share of Value], "0.0%") & " of value; the smallest is AED " & FORMAT(DIVIDE(CALCULATE(MIN(fct_anomaly_scores[amount_aed]), fct_anomaly_scores[is_anomaly] = 1), 1000000), "0.00") & "M. Revenue-to-date : CAC by profession (all customers): " & FORMAT(MINX(VALUES(fct_segment_performance[profession]), [Revenue-to-date : CAC (all customers)]), "0.00") & "x to " & FORMAT(MAXX(VALUES(fct_segment_performance[profession]), [Revenue-to-date : CAC (all customers)]), "0.00") & "x."
 		lineageTag: 3cac1b45-882c-401a-ad8a-052023a4a643
+
+	measure 'Flagged Share of Value' = DIVIDE([Total Anomaly Exposure (AED)], SUM(fct_anomaly_scores[amount_aed]))
+		formatString: 0.0%
+		lineageTag: f7135f62-7b08-482e-8bbd-39100aa2bddd
+
+	measure 'Average Flagged Amount' = DIVIDE([Total Anomaly Exposure (AED)], [Flagged Transactions])
+		formatString: #,0
+		lineageTag: a8381a93-81c6-42b2-842c-5f273c2aa6cb
+
+	measure 'Flagged Transactions' = CALCULATE(COUNTROWS(fct_anomaly_scores), fct_anomaly_scores[is_anomaly] = 1)
+		formatString: #,0
+		lineageTag: b2c6f15c-775f-41f4-b3df-1ddabcd5894a
+
+	measure 'Revenue-to-date : CAC (all customers)' = DIVIDE(SUMX(fct_segment_performance, fct_segment_performance[customer_count] * fct_segment_performance[avg_ltv_aed]), SUMX(fct_segment_performance, fct_segment_performance[customer_count] * fct_segment_performance[avg_cac_aed]))
+		formatString: 0.00"x"
+		lineageTag: c2c2c564-e7bb-4493-9a4e-07fe110aa375
 
 	column x
 		lineageTag: 2508832b-79de-4abd-8066-ebe465da873d

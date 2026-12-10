@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "f5d6b80b815654de5836",
   "position": {
-    "x": 181.30792556857364,
-    "y": 65.419917298414887,
+    "x": 16,
+    "y": 70,
     "z": 0,
-    "height": 110,
-    "width": 300,
+    "height": 115,
+    "width": 297,
     "tabOrder": 0
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.Avg Churn Probability %",
-              "nativeQueryRef": "Avg Churn Probability %"
+              "nativeQueryRef": "Avg Churn Probability %",
+              "displayName": "Avg churn probability"
             }
           ]
         }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "a178412898f7e9390ce6",
   "position": {
-    "x": 16,
+    "x": 329,
     "y": 70,
     "z": 0,
-    "height": 130,
-    "width": 290,
+    "height": 115,
+    "width": 297,
     "tabOrder": 0
   },
   "visual": {
@@ -23,11 +23,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Predicted Churners"
+                  "Property": "Total LTV (AED)"
                 }
               },
-              "queryRef": "_Measures.Predicted Churners",
-              "nativeQueryRef": "Predicted Churners",
+              "queryRef": "_Measures.Total LTV (AED)",
+              "nativeQueryRef": "Total LTV (AED)",
+              "displayName": "Revenue-to-date (AED)",
               "format": "#,##0"
             }
           ]
@@ -43,7 +44,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Predicted Churners"
+                "Property": "Total LTV (AED)"
               }
             },
             "direction": "Descending"
@@ -148,7 +149,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Predicted Churners"
+            "metadata": "_Measures.Total LTV (AED)"
           }
         },
         {
@@ -192,7 +193,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Predicted Churners"
+            "metadata": "_Measures.Total LTV (AED)"
           }
         }
       ]
@@ -217,7 +218,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'PREDICTED CHURNERS'"
+                  "Value": "'REVENUE-TO-DATE'"
                 }
               }
             },

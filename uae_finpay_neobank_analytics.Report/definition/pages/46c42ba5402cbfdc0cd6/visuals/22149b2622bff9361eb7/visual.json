@@ -3,9 +3,9 @@
   "name": "22149b2622bff9361eb7",
   "position": {
     "x": 16,
-    "y": 220,
+    "y": 200,
     "z": 4000,
-    "height": 300,
+    "height": 320,
     "width": 610,
     "tabOrder": 4000
   },
@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "_Measures.Total LTV (AED)",
-              "nativeQueryRef": "Total LTV (AED)"
+              "nativeQueryRef": "Total LTV (AED)",
+              "displayName": "Revenue-to-date (AED)"
             },
             {
               "field": {
@@ -60,7 +61,8 @@
                 }
               },
               "queryRef": "_Measures.Total CAC (AED)",
-              "nativeQueryRef": "Total CAC (AED)"
+              "nativeQueryRef": "Total CAC (AED)",
+              "displayName": "CAC (AED)"
             }
           ]
         }
@@ -154,7 +156,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'UNIT ECONOMICS BY EMIRATE | LTV vs CAC'"
+                  "Value": "'UNIT ECONOMICS BY EMIRATE | REVENUE-TO-DATE vs CAC (KYC-COMPLETED)'"
                 }
               }
             },
