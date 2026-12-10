@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.12.0/schema.json",
   "name": "00d97b82e5524cee6c54",
   "position": {
-    "x": 328.54934527911786,
-    "y": 63.613301171605805,
+    "x": 329,
+    "y": 70,
     "z": 0,
-    "height": 110,
-    "width": 300,
+    "height": 115,
+    "width": 297,
     "tabOrder": 0
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "_Measures.Total Anomaly Exposure (AED)",
-              "nativeQueryRef": "Total Anomaly Exposure (AED)"
+              "nativeQueryRef": "Total Anomaly Exposure (AED)",
+              "displayName": "Flagged value (AED)"
             }
           ]
         }

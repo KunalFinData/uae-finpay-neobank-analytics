@@ -4,7 +4,7 @@ This project is a fictional portfolio exercise built to demonstrate analytics an
 
 ## Referenced Frameworks
 
-- **CBUAE AML/CFT/CPF Guidance Package (April 2026)** — informs the anomaly-detection and review-signal framing used across the UAE FinPay portfolio.
+- **CBUAE AML/CFT/CPF Guidance Package (April 2026)** — provides regulatory context for the review-signal framing used across the UAE FinPay portfolio.
 - **PDPL — UAE Federal Decree-Law No. 45 of 2021 on the Protection of Personal Data** — informs the data-handling note below.
 
 ## PDPL Note

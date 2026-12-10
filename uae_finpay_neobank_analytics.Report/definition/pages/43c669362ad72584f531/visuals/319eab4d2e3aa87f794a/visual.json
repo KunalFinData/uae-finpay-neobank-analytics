@@ -3,9 +3,9 @@
   "name": "319eab4d2e3aa87f794a",
   "position": {
     "x": 500,
-    "y": 190,
+    "y": 200,
     "z": 4000,
-    "height": 350,
+    "height": 320,
     "width": 752,
     "tabOrder": 4000
   },
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "fct_churn_predictions.customer_id",
-              "nativeQueryRef": "customer_id"
+              "nativeQueryRef": "customer_id",
+              "displayName": "Customer ID"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "fct_churn_predictions.emirate",
-              "nativeQueryRef": "emirate"
+              "nativeQueryRef": "emirate",
+              "displayName": "Emirate"
             },
             {
               "field": {
@@ -75,7 +77,8 @@
                 }
               },
               "queryRef": "fct_churn_predictions.churn_alert_level",
-              "nativeQueryRef": "churn_alert_level"
+              "nativeQueryRef": "churn_alert_level",
+              "displayName": "Alert level"
             },
             {
               "field": {
@@ -124,6 +127,19 @@
       }
     },
     "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "columnHeaders": [
         {
           "properties": {

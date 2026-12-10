@@ -3,9 +3,9 @@
   "name": "e6ea4dae27c5c760d003",
   "position": {
     "x": 16,
-    "y": 190,
+    "y": 200,
     "z": 2000,
-    "height": 350,
+    "height": 320,
     "width": 610,
     "tabOrder": 2000
   },
@@ -108,6 +108,7 @@
               },
               "queryRef": "Average(fct_segment_performance.avg_cac_aed)",
               "nativeQueryRef": "Average of avg_cac_aed",
+              "displayName": "Average CAC (AED)",
               "active": true
             }
           ]
@@ -131,7 +132,8 @@
                 }
               },
               "queryRef": "Average(fct_segment_performance.avg_ltv_aed)",
-              "nativeQueryRef": "Average of avg_ltv_aed"
+              "nativeQueryRef": "Average of avg_ltv_aed",
+              "displayName": "Avg revenue (AED)"
             }
           ]
         }
@@ -144,7 +146,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             }
@@ -176,6 +178,19 @@
             }
           }
         }
+      ],
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -192,7 +207,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segment Economics: LTV vs CAC by Profession'"
+                  "Value": "'Segment economics by profession: revenue-to-date vs CAC (axes zoomed)'"
                 }
               }
             },

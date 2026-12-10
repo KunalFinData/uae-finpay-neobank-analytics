@@ -1,6 +1,6 @@
 # Data Dictionary
 
-Column definitions for the raw, ML-output and dbt mart layers of the UAE FinPay Neobank Customer Intelligence Platform. All data is synthetic or adapted from public datasets (see the [README](README.md)). Raw tables store emirate names in title case; the dbt staging layer converts them to upper case.
+Column definitions for the raw, ML-output and dbt mart layers of the UAE FinPay Neobank Customer Analytics. All data is synthetic or adapted from public datasets (see the [README](README.md)). Raw tables store emirate names in title case; the dbt staging layer converts them to upper case.
 
 ## raw.transactions (from PaySim, UAE-adapted)
 
@@ -371,3 +371,10 @@ Column definitions for the raw, ML-output and dbt mart layers of the UAE FinPay 
 | `payment_channel` | text | YES |
 | `product_type` | text | YES |
 | `is_fraud` | bigint | YES |
+
+## Source mapping and derivation notes (December 2026)
+
+- raw.transactions: amount_aed is the PaySim amount x 3.67 (PaySim does not state a currency); emirate, payment_channel and product_type are assigned at random with fixed weights; transaction_date is generated at 5-minute intervals from 2026-01-01; customer_id is NC_ plus the last six digits of the PaySim account name, so it does not link to onboarding or churn IDs (any match would be coincidental).
+- raw.churn_signals: has_wallet = Telco PhoneService, has_savings = Telco MultipleLines, has_investment = Telco InternetService is Fiber optic, monthly_revenue_aed = Telco MonthlyCharges x 3.67; emirate is assigned at random with weights 45/25/20/10.
+- raw.ml_churn_predictions: Logistic Regression on tenure_months, monthly_revenue_aed, has_wallet, has_savings, has_investment, feature_adoption_count and churn_risk_score (a rule-based composite of tenure, revenue and adoption). No churn label is an input. Probabilities are scored on all 7,043 customers, including the training rows.
+- raw.ml_anomaly_scores: Isolation Forest (5% contamination) scored on amount_aed only; the is_fraud label was removed from the inputs in December 2026. is_anomaly = 1 for the lowest 5% of scores by construction; anomaly_confidence is the negated score_samples value, so higher means more unusual.

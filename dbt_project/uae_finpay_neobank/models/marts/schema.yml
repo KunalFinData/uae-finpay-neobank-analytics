@@ -1,0 +1,129 @@
+version: 2
+
+models:
+  - name: fct_cac_ltv
+    description: LTV and CAC by emirate, channel and profession for KYC-completed customers. LTV is monthly revenue x tenure (revenue to date).
+    columns:
+      - name: emirate
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["DUBAI", "ABU DHABI", "SHARJAH", "AJMAN"]
+      - name: customer_count
+        data_tests:
+          - not_null
+      - name: total_ltv_aed
+        data_tests:
+          - not_null
+      - name: total_cac_aed
+        data_tests:
+          - not_null
+      - name: unit_economics_status
+        data_tests:
+          - accepted_values:
+              values: ["EXCELLENT", "GOOD", "BREAK_EVEN", "LOSS_MAKING"]
+
+  - name: fct_cohort_retention
+    description: Retention counts by signup cohort for KYC-completed customers.
+    columns:
+      - name: cohort_month
+        data_tests:
+          - unique
+          - not_null
+      - name: cohort_size
+        data_tests:
+          - not_null
+
+  - name: fct_wallet_adoption
+    description: Payment channel mix by month and emirate.
+    columns:
+      - name: payment_channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["card", "wallet", "bank_transfer"]
+
+  - name: fct_mau_arpu
+    description: Distinct customer ids with a transaction, by month and emirate.
+    columns:
+      - name: transaction_month
+        data_tests:
+          - not_null
+      - name: mau
+        data_tests:
+          - not_null
+
+  - name: fct_onboarding_funnel
+    description: Signup to KYC to first transaction funnel by emirate.
+    columns:
+      - name: emirate
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fct_segment_performance
+    description: Profession and emirate performance with a rule-based segment tier.
+    columns:
+      - name: segment_strategy
+        data_tests:
+          - accepted_values:
+              values: ["PRIORITY_SEGMENT", "GROWTH_SEGMENT", "WATCH_SEGMENT", "REVIEW_SEGMENT"]
+
+  - name: fct_anomaly_scores
+    description: Isolation Forest scores on transaction amount, tiered by amount. Review signals, not fraud determinations.
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+      - name: emirate
+        data_tests:
+          - accepted_values:
+              values: ["DUBAI", "ABU DHABI", "SHARJAH", "AJMAN"]
+      - name: is_anomaly
+        data_tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: anomaly_priority
+        data_tests:
+          - accepted_values:
+              values: ["HIGH_PRIORITY", "MEDIUM_PRIORITY", "LOW_PRIORITY", "NORMAL"]
+
+  - name: fct_churn_predictions
+    description: Logistic Regression churn probabilities written back from Python, with alert tiers and revenue at risk.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: emirate
+        data_tests:
+          - accepted_values:
+              values: ["DUBAI", "ABU DHABI", "SHARJAH", "AJMAN"]
+      - name: churn_probability_pct
+        data_tests:
+          - not_null
+      - name: predicted_churn_flag
+        data_tests:
+          - accepted_values:
+              values: [0, 1]
+      - name: churn_alert_level
+        data_tests:
+          - accepted_values:
+              values: ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+
+  - name: fct_churn_signals
+    description: Rule-based RFM churn risk scoring on the Telco-adapted customers.
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: priority_flag
+        data_tests:
+          - accepted_values:
+              values: ["HIGH_VALUE_AT_RISK", "STANDARD"]
+      - name: churn_risk_tier
+        data_tests:
+          - accepted_values:
+              values: ["HIGH_CHURN_RISK", "MEDIUM_CHURN_RISK", "LOW_CHURN_RISK"]

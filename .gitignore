@@ -220,3 +220,8 @@ __marimo__/
 data/
 *.csv
 notebooks/.ipynb_checkpoints/
+
+# Power BI local state
+**/.pbi/localSettings.json
+**/.pbi/editorSettings.json
+**/.pbi/cache.abf
