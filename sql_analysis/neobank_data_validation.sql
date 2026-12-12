@@ -110,14 +110,14 @@ SELECT 'BR-02', 'Churn flag consistent with probability ordering (min flagged >=
        'min flagged >= max not flagged'
 FROM dbt_dev.fct_churn_predictions
 UNION ALL
-SELECT 'BR-03', 'Predicted churners (documented: 1,343)',
-       CASE WHEN SUM(CASE WHEN CAST(predicted_churn_flag AS INTEGER) = 1 THEN 1 ELSE 0 END) = 1343 THEN 'PASS' ELSE 'FAIL' END,
-       CAST(SUM(CASE WHEN CAST(predicted_churn_flag AS INTEGER) = 1 THEN 1 ELSE 0 END) AS VARCHAR(100)), '1343'
+SELECT 'BR-03', 'Predicted churners (documented: 1,326)',
+       CASE WHEN SUM(CASE WHEN CAST(predicted_churn_flag AS INTEGER) = 1 THEN 1 ELSE 0 END) = 1326 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(SUM(CASE WHEN CAST(predicted_churn_flag AS INTEGER) = 1 THEN 1 ELSE 0 END) AS VARCHAR(100)), '1326'
 FROM dbt_dev.fct_churn_predictions
 UNION ALL
-SELECT 'BR-04', 'Revenue at risk AED (documented: 392,568)',
-       CASE WHEN ABS(SUM(revenue_at_risk_aed) - 392568) < 1 THEN 'PASS' ELSE 'FAIL' END,
-       CAST(SUM(revenue_at_risk_aed) AS VARCHAR(100)), '392568'
+SELECT 'BR-04', 'Revenue at risk AED (documented: 387,029)',
+       CASE WHEN ABS(SUM(revenue_at_risk_aed) - 387029) < 1 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(SUM(revenue_at_risk_aed) AS VARCHAR(100)), '387029'
 FROM dbt_dev.fct_churn_predictions
 UNION ALL
 SELECT 'BR-05', 'Revenue at risk = monthly revenue of flagged customers',
@@ -330,9 +330,9 @@ SELECT 'RM-03', 'Revenue-to-date : CAC for all 50,000 customers (README 2.44x)',
        CAST(ROUND(SUM(ltv_aed) / SUM(cac_aed), 2) AS VARCHAR(30)), '2.44'
 FROM dbt_dev.stg_customers
 UNION ALL
-SELECT 'RM-04', 'Average churn probability % (README 26.4)',
-       CASE WHEN ROUND(CAST(AVG(churn_probability_pct) AS NUMERIC), 1) = 26.4 THEN 'PASS' ELSE 'FAIL' END,
-       CAST(ROUND(CAST(AVG(churn_probability_pct) AS NUMERIC), 2) AS VARCHAR(30)), '26.4'
+SELECT 'RM-04', 'Average churn probability % (README 26.6)',
+       CASE WHEN ABS(AVG(churn_probability_pct) - 26.55) < 0.05 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(ROUND(AVG(churn_probability_pct), 2) AS VARCHAR(30)), '26.55'
 FROM dbt_dev.fct_churn_predictions
 UNION ALL
 SELECT 'RM-05', 'Rule-based High Value At Risk: monthly_revenue_aed >= 300 and churn_risk_score >= 8 (README 179)',
@@ -389,3 +389,37 @@ SELECT 'RM-14', 'Churn customer_id range is NC_2xxxxx (README limitation 9)',
        CASE WHEN SUM(CASE WHEN SUBSTRING(customer_id, 1, 4) <> 'NC_2' THEN 1 ELSE 0 END) = 0 THEN 'PASS' ELSE 'FAIL' END,
        CAST(SUM(CASE WHEN SUBSTRING(customer_id, 1, 4) <> 'NC_2' THEN 1 ELSE 0 END) AS VARCHAR(30)), '0 outside range'
 FROM raw.churn_signals;
+
+-- ---------------------------------------------------------------------
+-- Added checks: model inputs, MAU reconciliation, ratio bases, cohort maturity
+-- ---------------------------------------------------------------------
+SELECT 'AC-01' AS check_id, 'No is_fraud column in ML output tables' AS check_name,
+       CASE WHEN COUNT(*) = 0 THEN 'PASS' ELSE 'FAIL' END AS status,
+       CAST(COUNT(*) AS VARCHAR(30)) AS observed, '0' AS expected
+FROM information_schema.columns
+WHERE table_schema = 'raw' AND table_name IN ('ml_churn_predictions','ml_anomaly_scores') AND column_name = 'is_fraud'
+UNION ALL
+SELECT 'AC-02', 'MAU mart transaction total equals staging rows',
+       CASE WHEN SUM(total_transactions) = (SELECT COUNT(*) FROM dbt_dev.stg_transactions) THEN 'PASS' ELSE 'FAIL' END,
+       CAST(SUM(total_transactions) AS VARCHAR(30)), 'staging row count'
+FROM dbt_dev.fct_mau_arpu
+UNION ALL
+SELECT 'AC-03', 'MAU never exceeds transaction count',
+       CASE WHEN SUM(CASE WHEN mau > total_transactions THEN 1 ELSE 0 END) = 0 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(SUM(CASE WHEN mau > total_transactions THEN 1 ELSE 0 END) AS VARCHAR(30)), '0'
+FROM dbt_dev.fct_mau_arpu
+UNION ALL
+SELECT 'AC-04', 'Revenue-to-date : CAC, KYC-completed basis',
+       CASE WHEN ABS(SUM(total_ltv_aed) * 1.0 / SUM(total_cac_aed) - 3.13) < 0.005 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(CAST(SUM(total_ltv_aed) * 1.0 / SUM(total_cac_aed) AS DECIMAL(10,2)) AS VARCHAR(30)), '3.13'
+FROM dbt_dev.fct_cac_ltv
+UNION ALL
+SELECT 'AC-05', 'Revenue-to-date : CAC, all-customer basis',
+       CASE WHEN ABS(SUM(total_ltv_aed) * 1.0 / (SELECT SUM(cac_aed) FROM dbt_dev.stg_customers) - 2.44) < 0.005 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(CAST(SUM(total_ltv_aed) * 1.0 / (SELECT SUM(cac_aed) FROM dbt_dev.stg_customers) AS DECIMAL(10,2)) AS VARCHAR(30)), '2.44'
+FROM dbt_dev.fct_cac_ltv
+UNION ALL
+SELECT 'AC-06', 'M12 retention only for cohorts old enough to observe it',
+       CASE WHEN COUNT(retention_m12_pct) = 11 THEN 'PASS' ELSE 'FAIL' END,
+       CAST(COUNT(retention_m12_pct) AS VARCHAR(30)), '11'
+FROM dbt_dev.fct_cohort_retention;

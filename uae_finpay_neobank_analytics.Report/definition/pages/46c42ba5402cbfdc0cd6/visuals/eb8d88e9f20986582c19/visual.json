@@ -10,7 +10,7 @@
     "tabOrder": 5000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimMonth"
+                      "Entity": "DimEmirate"
                     }
                   },
-                  "Property": "YearMonth"
+                  "Property": "Emirate"
                 }
               },
-              "queryRef": "DimMonth.YearMonth",
-              "nativeQueryRef": "YearMonth",
+              "queryRef": "DimEmirate.Emirate",
+              "nativeQueryRef": "Emirate",
               "active": true
             }
           ]
@@ -41,18 +41,58 @@
                     "Column": {
                       "Expression": {
                         "SourceRef": {
-                          "Entity": "fct_mau_arpu"
+                          "Entity": "fct_onboarding_funnel"
                         }
                       },
-                      "Property": "mau"
+                      "Property": "total_signups"
                     }
                   },
                   "Function": 0
                 }
               },
-              "queryRef": "Sum(fct_mau_arpu.mau)",
-              "nativeQueryRef": "Sum of mau",
-              "displayName": "Active customer IDs"
+              "queryRef": "Sum(fct_onboarding_funnel.total_signups)",
+              "nativeQueryRef": "Signed up",
+              "displayName": "Signed up"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fct_onboarding_funnel"
+                        }
+                      },
+                      "Property": "completed_kyc"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(fct_onboarding_funnel.completed_kyc)",
+              "nativeQueryRef": "KYC completed",
+              "displayName": "KYC completed"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fct_onboarding_funnel"
+                        }
+                      },
+                      "Property": "currently_active"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(fct_onboarding_funnel.currently_active)",
+              "nativeQueryRef": "Currently active",
+              "displayName": "Currently active"
             }
           ]
         }
@@ -61,16 +101,21 @@
         "sort": [
           {
             "field": {
-              "Column": {
+              "Aggregation": {
                 "Expression": {
-                  "SourceRef": {
-                    "Entity": "DimMonth"
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "fct_onboarding_funnel"
+                      }
+                    },
+                    "Property": "total_signups"
                   }
                 },
-                "Property": "YearMonth"
+                "Function": 0
               }
             },
-            "direction": "Ascending"
+            "direction": "Descending"
           }
         ]
       }
@@ -86,58 +131,58 @@
                 }
               }
             },
-            "enableTitleDataLabel": {
+            "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "1000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
                 }
               }
             }
           }
         }
       ],
-      "lineStyles": [
+      "legend": [
         {
           "properties": {
-            "lineStyle": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "'solid'"
+                  "Value": "true"
                 }
               }
             },
-            "strokeLineJoin": {
+            "position": {
               "expr": {
                 "Literal": {
-                  "Value": "'round'"
+                  "Value": "'Top'"
                 }
               }
             },
-            "interpolationSmooth": {
-              "expr": {
-                "Literal": {
-                  "Value": "'monotoneX'"
-                }
-              }
-            },
-            "areaShow": {
+            "showTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "lineChartType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'linear'"
                 }
               }
             }
           }
         }
       ],
-      "seriesLabels": [
+      "valueAxis": [
         {
           "properties": {
             "show": {
@@ -146,7 +191,90 @@
                   "Value": "false"
                 }
               }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
             }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "10L"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1B365D'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(fct_onboarding_funnel.total_signups)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#C9A84C'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(fct_onboarding_funnel.completed_kyc)"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#2D6A4F'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(fct_onboarding_funnel.currently_active)"
           }
         }
       ]
@@ -155,17 +283,10 @@
       "title": [
         {
           "properties": {
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'MONTHLY ACTIVE IDs (DEC PARTIAL)'"
-                }
-              }
-            },
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "'true'"
+                  "Value": "true"
                 }
               }
             },
@@ -173,6 +294,40 @@
               "expr": {
                 "Literal": {
                   "Value": "'center'"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Onboarding funnel by emirate'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'First transaction equals KYC completion (100%), so it is not shown'"
                 }
               }
             }

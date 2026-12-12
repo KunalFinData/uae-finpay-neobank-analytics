@@ -45,10 +45,11 @@ Full-size pages with metric definitions are in the Power BI Decision Layer secti
 
 | Area | Result |
 |---|---|
-| Best churn model | Logistic Regression — **AUC-ROC 0.8232** (20% stratified hold-out) |
-| Comparison model | Random Forest — AUC-ROC 0.7712 |
-| Predicted 30-day churners | **1,343** of 7,043 modelled customers (19.1%), probability threshold 0.50 |
-| Monthly revenue at risk | **AED 392,568** |
+| Best churn model | Logistic Regression — **AUC-ROC 0.8237** (5-fold out-of-fold) |
+| Comparison model | Random Forest — AUC-ROC 0.7657 (5-fold out-of-fold) |
+| Predicted churners | **1,326** of 7,043 modelled customers (18.8%), threshold 0.50; precision 65.6%, recall 46.5% |
+| Monthly revenue at risk | **AED 387,029** |
+| Churn model scope | 7,043 Telco-adapted customers, not the 50,000 onboarded customers |
 | Revenue-to-date : CAC | **3.13x** for KYC-completed customers (**2.44x** across all 50,000 customers) |
 | ML segmentation | KMeans, **k=3** (silhouette-selected, k tested 2–7) → resolves to two business labels |
 | Segment split | **Hibernating 76.2%** (5,366) / **New Customers 23.8%** (1,677) |
@@ -63,7 +64,7 @@ A separate **rule-based** segment field in the dbt layer (`segment_strategy`) co
 
 A digital-first neobank needs more than dashboards that describe the past. Growth, product, finance and risk teams need to know:
 
-- Which customers are likely to churn in the next 30 days, and how much revenue that exposes.
+- Which customers are likely to churn, and how much revenue that exposes.
 - Which acquisition channels and professions produce customers worth their CAC.
 - Where customers drop out between signup, KYC and activation, and how that differs by emirate.
 - How retention evolves from M1 to M12 by signup cohort.
@@ -75,7 +76,7 @@ A digital-first neobank needs more than dashboards that describe the past. Growt
 1. Map the onboarding funnel and drop-off by emirate.
 2. Quantify CAC, LTV and payback by channel, profession and emirate.
 3. Track M1–M12 cohort retention, MAU and ARPU.
-4. Predict 30-day churn probability and convert it to revenue at risk.
+4. Predict churn probability and convert it to revenue at risk.
 5. Segment customers with unsupervised learning.
 6. Flag anomalous transactions for review.
 7. Deliver all of the above through one Power BI semantic model.
@@ -144,19 +145,19 @@ CAC, LTV, ARPU and payback period by emirate, channel and profession (`fct_cac_l
 *Question: which acquisition sources create economically attractive customers?*
 
 ### 3. Cohort Retention
-M1–M12 retention by signup cohort (`fct_cohort_retention`), read alongside MAU and ARPU (`fct_mau_arpu`).
+M1-M12 retention by signup cohort (`fct_cohort_retention`), read alongside MAU and ARPU (`fct_mau_arpu`). Cells are blank until a cohort is old enough (M12: 11 of 18 cohorts, average 38.6%). Synthetic tenure is not consistent with signup month, so the curves are illustrative.
 *Question: is growth coming from acquisition or from sustained engagement?*
 
 ### 4. Churn Prediction & Revenue at Risk
 - **Features:** tenure, monthly revenue, wallet / savings / investment adoption, feature-adoption count, and the RFM-style `churn_risk_score` from dbt.
-- **Method:** 80/20 stratified split; Logistic Regression (scaled features) compared with Random Forest (100 trees); best model selected on AUC-ROC.
+- **Method:** Logistic Regression (scaled features) and Random Forest (100 trees) compared; an 80/20 hold-out chose the model (AUC 0.8232 vs 0.7712). Churn outputs come from 5-fold out-of-fold predictions.
 - **Output:** churn probability, predicted churn flag (probability > 0.50), segment label and monthly revenue per customer, written back to PostgreSQL.
 - **Revenue at risk:** sum of monthly revenue for customers flagged as predicted churners.
 
 ### 5. Customer Segmentation
-KMeans on tenure, monthly revenue, feature adoption and churn probability. Silhouette score chose **k=3**. The three clusters were mapped by rule to business labels, and resolved to two: **Hibernating** and **New Customers**.
+KMeans on tenure, monthly revenue, feature adoption and in-sample churn probability. Silhouette score chose **k=3**. The three clusters were mapped by rule to two business labels: **Hibernating** and **New Customers**.
 
-### 6. Transaction Anomaly Detection
+### 6. Large-Transaction Review Queue (Anomaly Detection)
 Isolation Forest (100 trees, 5% contamination) on amount_aed only. The source is_fraud label is not a model input (it was removed after review). Flags are **analytical review signals, not fraud determinations**, and are tiered in dbt:
 
 | Tier | Rule |
@@ -171,23 +172,23 @@ Of the 4,994 flagged transactions, every one is AED 10,000 or more (HIGH_PRIORIT
 
 ## Power BI Decision Layer
 
-The Power BI report has three pages, built on the dbt marts through PostgreSQL, with a shared emirate slicer and a custom UAE FinPay theme. The semantic model contains 15 DAX measures in a dedicated `_Measures` table.
+The Power BI report has three pages, built on the dbt marts through PostgreSQL, with a shared emirate slicer and a custom UAE FinPay theme. The semantic model contains 19 DAX measures in a dedicated `_Measures` table.
 
 ### Page 1 — Executive Overview
 
-Headline KPIs (predicted churners, revenue at risk, revenue-to-date : CAC, customers onboarded), unit economics by emirate (LTV vs CAC) and the monthly active users trend. Dubai leads in absolute LTV and CAC, reflecting the 45% synthetic Dubai weighting rather than a behavioural finding. The last MAU point is low because December 2026 is a partial month in the synthetic timeline.
+Customers onboarded (50,000), revenue-to-date (AED 20,300,625), KYC-completed CAC (AED 6,476,928), revenue-to-date : CAC (3.13x), unit economics by emirate and the onboarding funnel by emirate. Every KYC-completed customer made a first transaction (100%), a property of the synthetic data. Dubai leads in absolute terms because of its 45% synthetic weighting.
 
 ![Power BI — Page 1: Executive Overview](dashboards/page1_executive_overview.png)
 
 ### Page 2 — Churn & Risk Analysis
 
-Average churn probability (26.4%), predicted churners (1,343), high-value customers at risk (179, rule-based), monthly revenue at risk (AED 392,568), the risk-tier distribution (Low / Medium / High / Critical) and a ranked list of top churn-risk customers. Probabilities are in-sample.
+Average churn probability (26.6%), predicted churners (1,326), high-value customers at risk (179, rule-based), monthly revenue at risk (AED 387,029), the risk-tier distribution and a ranked list of top churn-risk customers. Probabilities are 5-fold out-of-fold.
 
 ![Power BI — Page 2: Churn & Risk Analysis](dashboards/page2_churn_risk.png)
 
 ### Page 3 — Anomalies and Segment Economics
 
-Flagged transactions (4,994), flagged value (AED 46.96bn), flagged share of value (51.8%), average flagged amount, segment economics by profession (revenue-to-date vs CAC, all customers) and a table of flagged transactions, largest first. All professions fall in the same GROWTH_SEGMENT tier. Amounts are scaled PaySim values, a synthetic magnitude and not a realistic neobank figure.
+Flagged transactions (4,994), flagged value (AED 46.96bn), flagged share of value (51.8%), average flagged amount, segment economics by profession (revenue-to-date vs CAC, all customers) and the Large-Transaction Review Queue. All professions fall in the same GROWTH_SEGMENT tier. Amounts are scaled PaySim values, not realistic neobank figures.
 
 ![Power BI — Page 3: Anomalies and Segment Economics](dashboards/page3_segmentation_anomalies.png)
 
@@ -232,7 +233,7 @@ Monthly revenue and tenure are the dominant drivers in the Random Forest importa
 
 ## Business Recommendations
 
-1. **Prioritise retention activity by revenue at risk**, starting with CRITICAL-tier customers, rather than treating every predicted churner equally.
+1. **Start retention outreach with the 600 CRITICAL-tier customers.** They carry AED 182,404 of monthly revenue, 47% of the AED 387,029 at risk. This is exposure, not expected savings, so test the outreach against a control group.
 2. **Judge channels on CAC-to-LTV economics**, not acquisition volume.
 3. **Watch early-lifecycle behaviour** (KYC completion, time to first transaction) to find activation friction.
 4. **Read cohort retention together with MAU and ARPU** to separate acquisition growth from sustainable engagement.
@@ -245,33 +246,34 @@ These are analytical recommendations from a portfolio model, not operational ins
 
 ## Data Quality & Methodology Notes
 
-- **dbt:** 12 models (3 staging views, 9 mart tables), 60 data tests passing on the staging layer (uniqueness, not-null, accepted values).
+- **dbt:** 12 models (3 staging views, 9 mart tables) and 60 data tests passing across staging and mart models.
 - **Staging filter:** `stg_transactions` keeps only rows with `amount_aed > 0`, which removes 10 zero-amount rows (all fraud-labelled), so staging, `fct_mau_arpu` and `fct_wallet_adoption` carry 99,990 of the 100,000 raw transactions. `fct_cac_ltv` and `fct_cohort_retention` include only KYC-completed customers (38,907 of 50,000); the 11,093 customers without KYC have no first transaction and no positive LTV.
-- **SQL validation:** `sql_analysis/neobank_data_validation.sql` runs 65 pass/fail checks (17 data quality, 23 business rules, 11 reconciliation, 14 README-figure verification) plus 5 informational customer-ID coverage rows; all pass. The two documented filters above are encoded as explicit expectations rather than hidden.
+- **SQL validation:** `sql_analysis/neobank_data_validation.sql` runs 71 pass/fail checks (17 data quality, 23 business rules, 11 reconciliation, 14 README figures, 6 model-input, ratio and cohort checks) plus 5 informational ID-coverage rows; all pass.
 - **Sources:** PaySim-derived transactions, synthetic onboarding data, Telco churn adapted to a neobank context, and Python-generated ML outputs.
 - **PaySim amounts** are multiplied by 3.67 to express them in AED.
-- The churn AUC is measured on the held-out 20%; predicted-churner counts and revenue at risk are scored on the **full** 7,043-customer base, including training rows.
+- Churn probabilities, predicted churners and revenue at risk are 5-fold out-of-fold: each customer is scored by a model not trained on them.
 
 ## Limitations
 
 1. Data is synthetic or adapted from public datasets, not proprietary UAE banking data; behaviour may not match a real UAE neobank.
 2. The churn model is trained on 7,043 Telco-adapted customers; its performance reflects that dataset and feature set.
 3. Predicted churn is a probability, and revenue at risk is an exposure estimate, not realised loss.
-4. Revenue at risk and predicted churners are scored in-sample (see above); a production model would need out-of-time validation and monitoring.
+4. Out-of-fold scoring is not out-of-time validation; a production model would need a time-based test and monitoring.
 5. The Isolation Forest is unsupervised and scores amount_aed only; the fraud label is not an input. Contamination is set to 5%, so about 5% of transactions are flagged by construction, and because only amount is scored the flags are the largest amounts. In this sample 2,047 of the 4,990 labelled-fraud rows (41%) are among the flags and 41% of the flags are labelled fraud; the sample was stratified to about 5% fraud, so these overlap figures say nothing about real-world precision.
 6. The rule-based dbt segmentation collapsed to a single `GROWTH_SEGMENT` tier; the KMeans clusters resolved to two labels.
 7. Revenue-to-date : CAC is 3.13x for KYC-completed customers (`fct_cac_ltv`) but 2.44x across all 50,000 customers, because customers who never complete KYC add acquisition cost without proportionate LTV. The lower all-customer figure (also used in `fct_segment_performance`) is the more conservative view.
 8. Synthetic timestamps run to mid-December 2026, so the final month in trend charts is partial.
-9. Customer IDs are generated independently in the onboarding (`NC_1xxxxx`), churn (`NC_2xxxxx`) and transaction datasets, so there is no customer-level join across them. The Power BI model connects them at emirate and month level, not per customer. Matching IDs do occur by coincidence (4804 of 95117 transacting customers match an onboarding ID, 650 of 7043 churn customers match a transaction ID, 0 match between churn and onboarding; see CV-01 to CV-05 in `sql_analysis/`) and none is used for a join.
+9. Customer IDs are generated independently in the onboarding (`NC_1xxxxx`), churn (`NC_2xxxxx`) and transaction datasets, so there is no customer-level join across them. The Power BI model connects them at emirate and month level, not per customer. Matching IDs do occur by coincidence (4804 of 95117 raw transaction customer IDs match an onboarding ID, 650 of 7043 churn customers match a transaction ID, 0 match between churn and onboarding; see CV-01 to CV-05 in `sql_analysis/`) and none is used for a join.
 10. In the synthetic onboarding data, LTV equals monthly revenue × tenure (1–18 months), so it represents revenue to date rather than a forward-looking lifetime value.
 11. The neobank feature flags in the churn data are proxies mapped from Telco fields (phone service → `has_wallet`, multiple lines → `has_savings`, fibre internet → `has_investment`).
 12. The project has not been validated by a regulated institution, MLRO, compliance officer or external auditor.
 13. Transaction customer IDs are the last six digits of the PaySim account name, so almost every transaction has its own customer (99,990 transactions, 95,109 distinct IDs). Monthly active counts therefore track transactions per month (days in the month x 288 at the 5-minute cadence) and say nothing about customer behaviour; emirate is also assigned per transaction at random, so one ID can appear in several emirates and the sum of MAU over emirates slightly exceeds the distinct count (8,913 vs 8,891 in January). The final month ends on 14 December 2026.
 14. PaySim does not state a currency. Amounts are multiplied by 3.67 only to give the transactions an AED scale (average AED 907,015; maximum AED 256,484,304), which is not realistic for a retail neobank. Flagged transaction value (AED 46.96bn) is a sum of synthetic amounts, not an exposure or a loss.
 15. Churn inputs are relabelled Telco fields: has_wallet = PhoneService, has_savings = MultipleLines, has_investment = InternetService is Fiber optic, monthly_revenue_aed = MonthlyCharges x 3.67, and tenure and contract type come straight from Telco. Model drivers therefore describe a Telco dataset, not neobank behaviour. churn_risk_score is a rule-based composite of tenure, revenue and adoption; no churn label or label-derived field is an input.
-16. Churn performance: AUC 0.8232 on the 20% hold-out. At the 0.50 threshold on all 7,043 customers (in-sample), 1,343 are flagged and 880 of them actually churned (precision 65.5%) out of 1,869 actual churners (recall 47.1%). The average predicted probability (26.4%) sits close to the observed churn rate (26.54%) by construction.
-17. KMeans uses churn probability as one of its four inputs, so the segments partly reflect the churn model; the two business labels come from a rule applied to cluster profiles, and 76.2% of customers receive the Hibernating label.
+16. Churn performance (5-fold out-of-fold, threshold 0.50): AUC 0.8237 (folds 0.799-0.848); TN 4,718, FP 456, FN 999, TP 870; precision 65.6%, recall 46.5% of 1,869 actual churners. Average predicted probability is 26.6% against an observed churn rate of 26.54%.
+17. KMeans uses the in-sample churn probability as one of four inputs (kept so segments did not change), so segments partly reflect the churn model; 76.2% of customers receive the Hibernating label.
 18. LTV:CAC has two customer bases: 3.13x for KYC-completed customers (fct_cac_ltv) and 2.44x for all 50,000 (the basis of fct_segment_performance, whose profession and emirate ratios range from 2.25x to 2.55x). LTV is revenue to date, so the dashboards label it revenue-to-date : CAC.
+19. Cohort retention is derived from synthetic tenure that is not consistent with signup month. Immature cells are blank, and the remaining values are illustrative rather than observed behaviour.
 
 ---
 
@@ -289,8 +291,8 @@ The project references UAE regulatory concepts to show domain awareness. It does
    ```powershell
    $env:NEOBANK_DB_PASSWORD = "<your-local-password>"
    ```
-4. Run `python prepare_data.py` to load the raw tables.
-5. From `dbt_project/uae_finpay_neobank`, run `dbt run --exclude fct_churn_predictions fct_anomaly_scores`, then `dbt test`.
+4. Run `pip install -r requirements.txt`, then `python prepare_data.py` to load the raw tables.
+5. From `dbt_project/uae_finpay_neobank`, run `dbt run` and then `dbt test`, both with `--exclude fct_churn_predictions fct_anomaly_scores`.
 6. Run the notebook to train the models and write `raw.ml_churn_predictions` and `raw.ml_anomaly_scores`.
 7. Run `dbt run` again to build the two ML marts.
 8. Open `uae_finpay_neobank_analytics.pbip` in Power BI Desktop.
@@ -305,6 +307,8 @@ uae-finpay-neobank-analytics/
 |-- COMPLIANCE.md
 |-- data_dictionary.md
 |-- LICENSE
+|-- requirements.txt
+|-- MODEL_CARD.md
 |-- prepare_data.py                      # loads PaySim, synthetic onboarding and Telco data into the raw schema
 |-- dashboards/                          # Power BI page screenshots (3 pages)
 |-- charts/                              # ML charts from the AI notebook
@@ -323,6 +327,7 @@ uae-finpay-neobank-analytics/
 | Document | Purpose |
 |---|---|
 | [Data Dictionary](data_dictionary.md) | Raw, ML and mart table definitions |
+| [Model Card](MODEL_CARD.md) | Data, evaluation and limits of the three models |
 | [Compliance & Regulatory Context](COMPLIANCE.md) | UAE regulatory and data-governance context |
 | [Data Lineage](docs/lineage.png) | End-to-end architecture |
 | [SQL Validation Suite](sql_analysis/neobank_data_validation.sql) | Data-quality, business-rule, reconciliation and README-figure checks against neobank_db |

@@ -47,6 +47,21 @@
             },
             {
               "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_anomaly_scores"
+                    }
+                  },
+                  "Property": "emirate"
+                }
+              },
+              "queryRef": "fct_anomaly_scores.emirate",
+              "nativeQueryRef": "Emirate",
+              "displayName": "Emirate"
+            },
+            {
+              "field": {
                 "Aggregation": {
                   "Expression": {
                     "Column": {
@@ -64,26 +79,6 @@
               "queryRef": "Sum(fct_anomaly_scores.amount_aed)",
               "nativeQueryRef": "Amount (AED)",
               "displayName": "Amount (AED)"
-            },
-            {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fct_anomaly_scores"
-                        }
-                      },
-                      "Property": "anomaly_confidence"
-                    }
-                  },
-                  "Function": 0
-                }
-              },
-              "queryRef": "Sum(fct_anomaly_scores.anomaly_confidence)",
-              "nativeQueryRef": "Confidence",
-              "displayName": "Anomaly score"
             }
           ]
         }
@@ -167,7 +162,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Flagged transactions, largest first'"
+                  "Value": "'Large-Transaction Review Queue'"
                 }
               }
             }
@@ -194,6 +189,33 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'center'"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Screened on amount only: a size check, not a fraud verdict'"
                 }
               }
             }

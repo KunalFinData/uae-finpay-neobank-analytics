@@ -378,3 +378,8 @@ Column definitions for the raw, ML-output and dbt mart layers of the UAE FinPay 
 - raw.churn_signals: has_wallet = Telco PhoneService, has_savings = Telco MultipleLines, has_investment = Telco InternetService is Fiber optic, monthly_revenue_aed = Telco MonthlyCharges x 3.67; emirate is assigned at random with weights 45/25/20/10.
 - raw.ml_churn_predictions: Logistic Regression on tenure_months, monthly_revenue_aed, has_wallet, has_savings, has_investment, feature_adoption_count and churn_risk_score (a rule-based composite of tenure, revenue and adoption). No churn label is an input. Probabilities are scored on all 7,043 customers, including the training rows.
 - raw.ml_anomaly_scores: Isolation Forest (5% contamination) scored on amount_aed only; the is_fraud label was removed from the inputs in December 2026. is_anomaly = 1 for the lowest 5% of scores by construction; anomaly_confidence is the negated score_samples value, so higher means more unusual.
+
+## Notes on derived values
+
+- `fct_cohort_retention`: `retained_m*` and `retention_m*_pct` are NULL until the cohort is old enough (complete months only).
+- `churn_probability_pct`: 5-fold out-of-fold probability.

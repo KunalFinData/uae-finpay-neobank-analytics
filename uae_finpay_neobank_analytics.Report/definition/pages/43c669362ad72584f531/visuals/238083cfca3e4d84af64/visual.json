@@ -99,6 +99,20 @@
                   "Value": "'RightCenter'"
                 }
               }
+            },
+            "showTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Alert level'"
+                }
+              }
             }
           }
         }
