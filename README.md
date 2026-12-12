@@ -146,7 +146,7 @@ CAC, LTV, ARPU and payback period by emirate, channel and profession (`fct_cac_l
 
 ### 3. Cohort Retention
 M1-M12 retention by signup cohort (`fct_cohort_retention`), read alongside MAU and ARPU (`fct_mau_arpu`). Cells are blank until a cohort is old enough (M12: 11 of 18 cohorts, average 38.6%). Synthetic tenure is not consistent with signup month, so the curves are illustrative.
-*Question: is growth coming from acquisition or from sustained engagement?*
+*Question: how would retention be tracked by cohort? The synthetic curves are illustrative only.*
 
 ### 4. Churn Prediction & Revenue at Risk
 - **Features:** tenure, monthly revenue, wallet / savings / investment adoption, feature-adoption count, and the RFM-style `churn_risk_score` from dbt.
@@ -223,7 +223,7 @@ Monthly revenue and tenure are the dominant drivers in the Random Forest importa
 
 ## Business Impact
 
-**Growth & Marketing** — compare acquisition channels on CAC-to-LTV, not volume; identify cohorts with weak retention; size the revenue exposed to predicted churn.
+**Growth & Marketing** — compare acquisition channels on CAC-to-LTV, not volume; size the revenue exposed to predicted churn.
 
 **Product** — monitor MAU and ARPU, activation and KYC friction, and behavioural segments.
 
@@ -236,7 +236,7 @@ Monthly revenue and tenure are the dominant drivers in the Random Forest importa
 1. **Start retention outreach with the 600 CRITICAL-tier customers.** They carry AED 182,404 of monthly revenue, 47% of the AED 387,029 at risk. This is exposure, not expected savings, so test the outreach against a control group.
 2. **Judge channels on CAC-to-LTV economics**, not acquisition volume.
 3. **Watch early-lifecycle behaviour** (KYC completion, time to first transaction) to find activation friction.
-4. **Read cohort retention together with MAU and ARPU** to separate acquisition growth from sustainable engagement.
+4. **Do not act on the cohort or monthly-active trends yet.** Both are shaped by how the data was generated (Limitations 13 and 19); collect real event data first.
 5. **Treat anomaly flags as a review queue** that needs human investigation before any conclusion.
 6. **Monitor segmentation stability** over time, especially on synthetic or adapted data.
 
