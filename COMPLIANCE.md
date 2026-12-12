@@ -9,7 +9,7 @@ This project is a fictional portfolio exercise built to demonstrate analytics an
 
 ## PDPL Note
 
-All ML models in this project operate on anonymised `customer_id` values only. No personally identifiable information (names, Emirates ID, phone numbers, physical addresses) is used, stored or processed at any stage. This reflects the purpose-limitation and data-minimisation approach set out in the PDPL processing controls (Article 5), applied here for portfolio demonstration purposes.
+The ML models use behavioural and financial fields; `customer_id` is a row key from synthetic or public sample data and is not a model input. No personally identifiable information (names, Emirates ID, phone numbers, physical addresses) is used, stored or processed at any stage. This reflects the purpose-limitation and data-minimisation approach set out in the PDPL processing controls (Article 5), applied here for portfolio demonstration purposes.
 
 In practice, personal data held by a licensed bank may also fall under sector-specific CBUAE requirements, so a real deployment would need its own legal review.
 
