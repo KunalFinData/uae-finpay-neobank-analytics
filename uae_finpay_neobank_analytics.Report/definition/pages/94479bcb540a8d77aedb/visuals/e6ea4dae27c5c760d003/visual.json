@@ -91,23 +91,7 @@
         "X": {
           "projections": [
             {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fct_segment_performance"
-                        }
-                      },
-                      "Property": "avg_cac_aed"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "Average(fct_segment_performance.avg_cac_aed)",
-              "nativeQueryRef": "Average of avg_cac_aed",
+              "field": {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": "Avg CAC per Customer (AED)"}}, "queryRef": "_Measures.Avg CAC per Customer (AED)", "nativeQueryRef": "Avg CAC per Customer (AED)",
               "displayName": "Average CAC (AED)",
               "active": true
             }
@@ -116,24 +100,8 @@
         "Y": {
           "projections": [
             {
-              "field": {
-                "Aggregation": {
-                  "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "fct_segment_performance"
-                        }
-                      },
-                      "Property": "avg_ltv_aed"
-                    }
-                  },
-                  "Function": 1
-                }
-              },
-              "queryRef": "Average(fct_segment_performance.avg_ltv_aed)",
-              "nativeQueryRef": "Average of avg_ltv_aed",
-              "displayName": "Avg revenue (AED)"
+              "field": {"Measure": {"Expression": {"SourceRef": {"Entity": "_Measures"}}, "Property": "Avg Revenue per Customer (AED)"}}, "queryRef": "_Measures.Avg Revenue per Customer (AED)", "nativeQueryRef": "Avg Revenue per Customer (AED)",
+              "displayName": "Avg revenue-to-date (AED)"
             }
           ]
         }

@@ -28,7 +28,7 @@
               },
               "queryRef": "_Measures.High Value At Risk Customers",
               "nativeQueryRef": "High Value At Risk Customers",
-              "displayName": "High-value at risk"
+              "displayName": "High-value at risk (rule-based)"
             }
           ]
         }

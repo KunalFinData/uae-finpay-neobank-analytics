@@ -172,7 +172,7 @@ Of the 4,994 flagged transactions, every one is AED 10,000 or more (HIGH_PRIORIT
 
 ## Power BI Decision Layer
 
-The Power BI report has three pages, built on the dbt marts through PostgreSQL, with a shared emirate slicer and a custom UAE FinPay theme. The semantic model contains 19 DAX measures in a dedicated `_Measures` table.
+The Power BI report has three pages, built on the dbt marts through PostgreSQL, with a shared emirate slicer and a custom UAE FinPay theme. The semantic model contains 21 DAX measures in a dedicated `_Measures` table.
 
 ### Page 1 — Executive Overview
 
@@ -248,7 +248,7 @@ These are analytical recommendations from a portfolio model, not operational ins
 
 - **dbt:** 12 models (3 staging views, 9 mart tables) and 60 data tests passing across staging and mart models.
 - **Staging filter:** `stg_transactions` keeps only rows with `amount_aed > 0`, which removes 10 zero-amount rows (all fraud-labelled), so staging, `fct_mau_arpu` and `fct_wallet_adoption` carry 99,990 of the 100,000 raw transactions. `fct_cac_ltv` and `fct_cohort_retention` include only KYC-completed customers (38,907 of 50,000); the 11,093 customers without KYC have no first transaction and no positive LTV.
-- **SQL validation:** `sql_analysis/neobank_data_validation.sql` runs 71 pass/fail checks (17 data quality, 23 business rules, 11 reconciliation, 14 README figures, 6 model-input, ratio and cohort checks) plus 5 informational ID-coverage rows; all pass.
+- **SQL validation:** `sql_analysis/neobank_data_validation.sql` runs 72 pass/fail checks (17 data quality, 23 business rules, 11 reconciliation, 14 README figures, 7 model-input, ratio, cohort and tier-gap checks) plus 5 informational ID-coverage rows; all pass.
 - **Sources:** PaySim-derived transactions, synthetic onboarding data, Telco churn adapted to a neobank context, and Python-generated ML outputs.
 - **PaySim amounts** are multiplied by 3.67 to express them in AED.
 - Churn probabilities, predicted churners and revenue at risk are 5-fold out-of-fold: each customer is scored by a model not trained on them.
@@ -274,6 +274,12 @@ These are analytical recommendations from a portfolio model, not operational ins
 17. KMeans uses the in-sample churn probability as one of four inputs (kept so segments did not change), so segments partly reflect the churn model; 76.2% of customers receive the Hibernating label.
 18. LTV:CAC has two customer bases: 3.13x for KYC-completed customers (fct_cac_ltv) and 2.44x for all 50,000 (the basis of fct_segment_performance, whose profession and emirate ratios range from 2.25x to 2.55x). LTV is revenue to date, so the dashboards label it revenue-to-date : CAC.
 19. Cohort retention is derived from synthetic tenure that is not consistent with signup month. Immature cells are blank, and the remaining values are illustrative rather than observed behaviour.
+20. CRITICAL and HIGH tiers total 1,327 customers against 1,326 flagged. Tiers use the probability rounded to 2 decimals (50 or more); the flag uses the unrounded probability (above 0.50). The one customer in the gap carries AED 287.36 of monthly revenue.
+21. Profession ratios (2.37x to 2.49x) are customer-weighted. A simple average of the four emirate averages gives different values.
+22. Revenue-to-date : CAC ignores margin, servicing, funding and fraud costs, so it overstates unit economics.
+23. Segmentation is exploratory and is not a headline finding.
+24. The churn track is a separate proof of concept on adapted Telco data.
+25. Calibration: across probability deciles, average predicted and observed churn differ by at most 3 percentage points (see MODEL_CARD.md).
 
 ---
 

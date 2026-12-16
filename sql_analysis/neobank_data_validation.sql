@@ -423,3 +423,8 @@ SELECT 'AC-06', 'M12 retention only for cohorts old enough to observe it',
        CASE WHEN COUNT(retention_m12_pct) = 11 THEN 'PASS' ELSE 'FAIL' END,
        CAST(COUNT(retention_m12_pct) AS VARCHAR(30)), '11'
 FROM dbt_dev.fct_cohort_retention;
+
+SELECT 'AC-07' AS check_id, 'CRITICAL+HIGH minus flagged customers' AS check_name,
+       CASE WHEN SUM(CASE WHEN churn_alert_level IN ('CRITICAL','HIGH') THEN 1 ELSE 0 END) - SUM(predicted_churn_flag) = 1 THEN 'PASS' ELSE 'FAIL' END AS status,
+       CAST(SUM(CASE WHEN churn_alert_level IN ('CRITICAL','HIGH') THEN 1 ELSE 0 END) - SUM(predicted_churn_flag) AS VARCHAR(30)) AS observed, '1' AS expected
+FROM dbt_dev.fct_churn_predictions;

@@ -73,7 +73,7 @@ table _Measures
 	measure 'Executive Insight' = "Every AED 1 of acquisition cost has returned AED " & FORMAT([Blended LTV:CAC Ratio], "0.00") & " of revenue to date for KYC-completed customers, but only AED " & FORMAT([Revenue-to-date : CAC (all customers)], "0.00") & " across all customers, because customers who never complete KYC add cost without revenue"
 		lineageTag: fa0e5efd-507a-44b8-8dbb-c3134d2c89fa
 
-	measure 'Churn Insight' = "CRITICAL and HIGH tiers are " & FORMAT(DIVIDE(CALCULATE(COUNTROWS(fct_churn_predictions), fct_churn_predictions[churn_alert_level] IN {"CRITICAL", "HIGH"}), COUNTROWS(fct_churn_predictions)), "0.0%") & " of " & FORMAT(COUNTROWS(fct_churn_predictions), "#,##0") & " modelled customers. Scores are out-of-fold: each customer is scored by a model not trained on them."
+	measure 'Churn Insight' = "CRITICAL and HIGH tiers are " & FORMAT(DIVIDE(CALCULATE(COUNTROWS(fct_churn_predictions), fct_churn_predictions[churn_alert_level] IN {"CRITICAL", "HIGH"}), COUNTROWS(fct_churn_predictions)), "0.0%") & " of " & FORMAT(COUNTROWS(fct_churn_predictions), "#,##0") & " modelled customers. Scores are out-of-fold: each customer is scored by a model not trained on them. This churn track is a proof of concept on adapted Telco data."
 		lineageTag: 17ff6f1e-efaf-4ebb-beff-a0bbf2a8a698
 
 	measure 'Segment Insight' = "Flagged transactions are " & FORMAT(DIVIDE([Flagged Transactions], COUNTROWS(fct_anomaly_scores)), "0.0%") & " of volume but " & FORMAT([Flagged Share of Value], "0.0%") & " of value; the smallest is AED " & FORMAT(DIVIDE(CALCULATE(MIN(fct_anomaly_scores[amount_aed]), fct_anomaly_scores[is_anomaly] = 1), 1000000), "0.00") & "M. Revenue-to-date : CAC by profession (all customers): " & FORMAT(MINX(VALUES(fct_segment_performance[profession]), [Revenue-to-date : CAC (all customers)]), "0.00") & "x to " & FORMAT(MAXX(VALUES(fct_segment_performance[profession]), [Revenue-to-date : CAC (all customers)]), "0.00") & "x."
@@ -94,6 +94,14 @@ table _Measures
 	measure 'Revenue-to-date : CAC (all customers)' = DIVIDE(SUMX(fct_segment_performance, fct_segment_performance[customer_count] * fct_segment_performance[avg_ltv_aed]), SUMX(fct_segment_performance, fct_segment_performance[customer_count] * fct_segment_performance[avg_cac_aed]))
 		formatString: 0.00"x"
 		lineageTag: c2c2c564-e7bb-4493-9a4e-07fe110aa375
+
+	measure 'Avg Revenue per Customer (AED)' = DIVIDE(SUMX(fct_segment_performance, fct_segment_performance[customer_count] * fct_segment_performance[avg_ltv_aed]), SUM(fct_segment_performance[customer_count]))
+		formatString: #,0.0
+		lineageTag: fcf2945b-ef52-4c64-a9d9-681e786a4d6c
+
+	measure 'Avg CAC per Customer (AED)' = DIVIDE(SUMX(fct_segment_performance, fct_segment_performance[customer_count] * fct_segment_performance[avg_cac_aed]), SUM(fct_segment_performance[customer_count]))
+		formatString: #,0.0
+		lineageTag: 91e611ad-5ecf-4bf7-9f37-b66a0dfe5f3b
 
 	column x
 		lineageTag: 2508832b-79de-4abd-8066-ebe465da873d
